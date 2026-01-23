@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { baseURL } from "../axiosInstance.js";
+import { MdDelete } from "react-icons/md";
+import { FaPen } from "react-icons/fa";
 
 const Home = () => {
   const [formData, setFormData] = useState({
@@ -8,7 +10,10 @@ const Home = () => {
     Author: "",
     SellingPrice: "",
     PublishDate: "",
+    id: "",
   });
+
+  const [isUpdating, setisUpdating] = useState(false);
 
   const handleFormChange = (e) => {
     setFormData({
@@ -17,33 +22,95 @@ const Home = () => {
     });
   };
 
-  console.log("bookformdata", formData);
+  // console.log("bookformdata", formData);
 
   const handleSubmit = async () => {
     try {
-      if (
-        !formData?.BookName ||
-        !formData?.BookTitle ||
-        !formData?.Author ||
-        !formData?.SellingPrice
-      ) {
-        alert("All Fileds are Required!!");
-      }
-      const response = await baseURL.post("/addbook", formData);
-      if (response?.data?.success) {
-        setFormData({
-          BookName: "",
-          BookTitle: "",
-          Author: "",
-          SellingPrice: "",
-          PublishDate: "",
-        });
-        alert(response?.data?.message);
+      if (!isUpdating) {
+        if (
+          !formData?.BookName ||
+          !formData?.BookTitle ||
+          !formData?.Author ||
+          !formData?.SellingPrice
+        ) {
+          alert("All Fileds are Required!!");
+        }
+        const response = await baseURL.post("/addbook", formData);
+        if (response?.data?.success) {
+          setFormData({
+            BookName: "",
+            BookTitle: "",
+            Author: "",
+            SellingPrice: "",
+            PublishDate: "",
+            id: "",
+          });
+          fetchbooklist();
+          alert(response?.data?.message);
+        }
+      } else {
+        const response = await baseURL.put("/updatebook", formData);
+        if (response?.data?.success) {
+          fetchbooklist();
+          setFormData({
+            BookName: "",
+            BookTitle: "",
+            Author: "",
+            SellingPrice: "",
+            PublishDate: "",
+            id: "",
+          });
+          isUpdating(false);
+          console.log("updated successfully");
+        }
       }
     } catch (error) {
       console.log(error);
     }
   };
+
+  const [booklist, setbooklist] = useState([]);
+
+  const fetchbooklist = async () => {
+    try {
+      const { data } = await baseURL.get("/booklists");
+      setbooklist(data?.Booklist);
+      // console.log(data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const deletebook = async (id) => {
+    console.log("Deleting:", id);
+    try {
+      const { response } = await baseURL.post("/deletebook", {
+        id: id,
+      });
+      if (!response?.data?.success) {
+        console.log("Book Deleted Successfully!!");
+        fetchbooklist();
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleUpdateBook = (data) => {
+    setFormData({
+      BookName: data?.BookName,
+      BookTitle: data?.BookTitle,
+      Author: data?.Author,
+      SellingPrice: data?.SellingPrice,
+      PublishDate: data?.PublishDate,
+      id: data?._id,
+    });
+    setisUpdating(true);
+  };
+
+  useEffect(() => {
+    fetchbooklist();
+  }, []);
 
   return (
     <div
@@ -134,41 +201,6 @@ const Home = () => {
         </button>
       </div>
 
-      {/* table */}
-      {/* <div className="w-full mt-10">
-        <div className="w-full">
-          <table className="bg-white divide-y divide-gray-200 w-full">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="tracking-wider text-md text-gray-600">
-                  BOOK NAME
-                </th>
-                <th className="tracking-wider text-md text-gray-600">
-                  BOOK TITLE
-                </th>
-                <th className="tracking-wider text-md text-gray-600">AUTHOR</th>
-                <th className="tracking-wider text-md text-gray-600">
-                  SELLING PRICE
-                </th>
-                <th className="tracking-wider text-md text-gray-600">
-                  PUBLISH DATE
-                </th>
-                <th className="tracking-wider text-md text-gray-600">ACTION</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>NAME</td>
-                <td>NAME</td>
-                <td>NAME</td>
-                <td>NAME</td>
-                <td>NAME</td>
-                <td>NAME</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div> */}
       <div className="w-full mt-10">
         <div className="w-full overflow-x-auto rounded-xl border border-gray-200">
           <table className="w-full bg-white text-sm text-left text-gray-700">
@@ -194,18 +226,46 @@ const Home = () => {
                 </th>
               </tr>
             </thead>
-
             <tbody className="divide-y divide-gray-100">
-              <tr className="hover:bg-gray-50 transition">
-                <td className="px-6 py-4 font-medium text-gray-800">NAME</td>
-                <td className="px-6 py-4">NAME</td>
-                <td className="px-6 py-4">NAME</td>
-                <td className="px-6 py-4">NAME</td>
-                <td className="px-6 py-4">NAME</td>
-                <td className="px-6 py-4 text-center text-indigo-600 hover:text-indigo-800 cursor-pointer">
-                  NAME
-                </td>
-              </tr>
+              {booklist.map((book, index) => (
+                <tr
+                  key={book._id || index}
+                  className="hover:bg-gray-50 transition"
+                >
+                  <td className="px-6 py-4 font-medium text-gray-800">
+                    {book.BookName}
+                  </td>
+                  <td className="px-6 py-4">{book.BookTitle}</td>
+                  <td className="px-6 py-4">{book.Author}</td>
+                  <td className="px-6 py-4">₹{book.SellingPrice}</td>
+                  <td className="px-6 py-4">
+                    {new Date(book.PublishDate).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                    {/* <button className="text-indigo-600 hover:text-indigo-800">
+                      <MdDelete />
+                      <FaPen />
+                    </button> */}
+                    <div className="flex items-center gap-4">
+                      <button
+                        className="p-2 rounded-full text-indigo-600 hover:bg-indigo-100 hover:text-indigo-800 transition"
+                        onClick={() => handleUpdateBook(book)}
+                      >
+                        <FaPen className="text-lg" />
+                      </button>
+
+                      <button
+                        className="p-2 rounded-full text-red-600 hover:bg-red-100 hover:text-red-700 transition"
+                        onClick={() => {
+                          deletebook(book._id);
+                        }}
+                      >
+                        <MdDelete className="text-xl" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
