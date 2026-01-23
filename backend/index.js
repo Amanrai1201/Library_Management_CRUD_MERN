@@ -3,8 +3,10 @@ import dbConnect from "./database.js";
 import dotenv from "dotenv";
 import router from "./routes/bookRoutes.js";
 import cors from "cors";
+import UserRouter from "./routes/user.routes.js";
 
 const bookRouter = router;
+const userRouter = UserRouter;
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
 app.use("/book", bookRouter);
+app.use("/user", userRouter);
 
 // db
 dbConnect();
