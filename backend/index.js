@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import router from "./routes/bookRoutes.js";
 import cors from "cors";
 import UserRouter from "./routes/user.routes.js";
+import authMiddleware from "./middleware/auth.middleware.js";
 
 const bookRouter = router;
 const userRouter = UserRouter;
@@ -17,7 +18,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-app.use("/book", bookRouter);
+app.use("/book", authMiddleware, bookRouter);
 app.use("/user", userRouter);
 
 // db
