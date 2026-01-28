@@ -8,7 +8,7 @@ dotenv.config();
 const handleSignUpController = async (req, res) => {
   const body = req.body;
   // validation ki data frontend se hi aa raha hai ya nahi
-  if (!body?.firstName || !body?.Email || !body?.Password) {
+  if (!body?.FirstName || !body?.Email || !body?.Password) {
     return res.status(500).json({
       message: "All fileds are Required",
       success: false,
