@@ -21,7 +21,7 @@ const authMiddleware = async (req, res, next) => {
         success: false,
       });
     }
-    const verifiedUser = await User.findOne({ id: verified._id }).select(
+    const verifiedUser = await User.findOne({ Email: token.email }).select(
       "-Password",
     );
 

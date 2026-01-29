@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { userBaseURL } from "../axiosInstance";
 import { Toaster, toast } from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -12,6 +12,15 @@ const Signup = () => {
   });
 
   const navigate = useNavigate();
+
+  const userAuth = localStorage.getItem("userAuth");
+  const authUser = JSON.parse(userAuth);
+
+  useEffect(() => {
+    if (authUser?.isLogin) {
+      navigate("/");
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -29,7 +38,12 @@ const Signup = () => {
         navigate("/login");
       }
     } catch (error) {
-      console.log("Signup error", error);
+      console.log(error, "signup-error");
+
+      const message =
+        error?.response?.data?.message || "Signup failed. Please try again.";
+
+      toast.error(message);
     }
   };
 
@@ -109,9 +123,12 @@ const Signup = () => {
 
         <p className="text-sm text-center mt-4">
           Already have an account?{" "}
-          <span className="text-indigo-600 cursor-pointer hover:underline">
+          <NavLink
+            to="/login"
+            className="text-indigo-600 hover:underline font-medium"
+          >
             Login
-          </span>
+          </NavLink>
         </p>
       </div>
     </div>
