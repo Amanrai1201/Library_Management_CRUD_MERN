@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { baseURL } from "../axiosInstance.js";
+import { BaseURL } from "../axiosInstance.js";
 import { MdDelete } from "react-icons/md";
 import { FaPen } from "react-icons/fa";
 import Navbar from "./Navbar.jsx";
@@ -36,7 +36,7 @@ const Home = () => {
         ) {
           alert("All Fileds are Required!!");
         }
-        const response = await baseURL.post("/addbook", formData);
+        const response = await BaseURL.post("/addbook", formData);
         if (response?.data?.success) {
           setFormData({
             BookName: "",
@@ -50,7 +50,7 @@ const Home = () => {
           alert(response?.data?.message);
         }
       } else {
-        const response = await baseURL.put("/updatebook", formData);
+        const response = await BaseURL.put("/updatebook", formData);
         if (response?.data?.success) {
           fetchbooklist();
           setFormData({
@@ -74,7 +74,7 @@ const Home = () => {
 
   const fetchbooklist = async () => {
     try {
-      const { data } = await baseURL.get("/booklists");
+      const { data } = await BaseURL.get("/booklists");
       setbooklist(data?.Booklist);
       // console.log(data);
     } catch (error) {
@@ -85,7 +85,7 @@ const Home = () => {
   const deletebook = async (id) => {
     console.log("Deleting:", id);
     try {
-      const { response } = await baseURL.post("/deletebook", {
+      const { response } = await BaseURL.post("/deletebook", {
         id: id,
       });
       if (!response?.data?.success) {

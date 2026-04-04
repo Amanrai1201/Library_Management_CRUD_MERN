@@ -1,14 +1,16 @@
 import axios from "axios";
 
-export const baseURL = axios.create({
-  baseURL: "http://localhost:3000/book/",
+export const BaseURL = axios.create({
+  BaseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
+  //   baseURL: "http://localhost:3000/book/",
+  // });
+
+  // export const userBaseURL = axios.create({
+  //   baseURL: "http://localhost:3000/user/",
 });
 
-export const userBaseURL = axios.create({
-  baseURL: "http://localhost:3000/user/",
-});
-
-baseURL.interceptors.request.use(
+BaseURL.interceptors.request.use(
   (config) => {
     const authtoken = localStorage.getItem("userAuth");
     const token = JSON.parse(authtoken)?.token;

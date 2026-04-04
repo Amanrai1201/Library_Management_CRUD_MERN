@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { userBaseURL } from "../axiosInstance";
+import { BaseURL, userBaseURL } from "../axiosInstance";
 import { Toaster, toast } from "react-hot-toast";
 import { NavLink, useNavigate } from "react-router-dom";
 

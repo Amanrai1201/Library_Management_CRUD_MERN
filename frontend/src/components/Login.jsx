@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { userBaseURL } from "../axiosInstance";
+import { BaseURL, userBaseURL } from "../axiosInstance";
 import { toast, Toaster } from "react-hot-toast";
 
 const Login = () => {
